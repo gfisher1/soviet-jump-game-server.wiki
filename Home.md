@@ -10,7 +10,7 @@ It is a **FastAPI** service ("SovietAPI") that:
 - ships tooling to run the retail game **headless** as an actual game server.
 
 Runs on **Windows**, **Linux** and **Docker**. The client side lives in
-[soviet-jump-game-patch](https://git.gfi.sh/gfisher/soviet-jump-game-patch).
+[soviet-jump-game-patch](https://github.com/gfisher1/soviet-jump-game-patch).
 
 ## Quick start
 

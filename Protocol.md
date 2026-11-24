@@ -2,7 +2,7 @@
 
 The full reverse-engineered client ⇄ server contract lives in the repo:
 
-**[`docs/PROTOCOL.md`](https://git.gfi.sh/gfisher/soviet-jump-game-server/src/branch/main/docs/PROTOCOL.md)**
+**[`docs/PROTOCOL.md`](https://github.com/gfisher1/soviet-jump-game-server/blob/main/docs/PROTOCOL.md)**
 
 It documents:
 

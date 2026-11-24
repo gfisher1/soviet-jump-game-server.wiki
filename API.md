@@ -12,4 +12,4 @@
 | GET | `/health` | Liveness |
 
 The exact request/response shapes are described in
-[`docs/PROTOCOL.md`](https://git.gfi.sh/gfisher/soviet-jump-game-server/src/branch/main/docs/PROTOCOL.md).
+[`docs/PROTOCOL.md`](https://github.com/gfisher1/soviet-jump-game-server/blob/main/docs/PROTOCOL.md).
