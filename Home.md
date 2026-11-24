@@ -3,11 +3,14 @@
 A self-hosted replacement for the dead online services of **Soviet Jump Game**
 (Steam AppID `1072710`, by Fantastic Passion / Game Grumps).
 
-It is a **FastAPI** service ("SovietAPI") that:
+It ships **one image with two roles**:
 
-- answers the client's login and matchmaking calls,
-- keeps a **live server registry** (the server browser),
-- ships tooling to run the retail game **headless** as an actual game server.
+- **`sjg-api`** — a **FastAPI** service ("SovietAPI") that answers the client's login and
+  matchmaking calls and keeps a **live server registry** (the server browser),
+- **`sjg-gameserver`** — the retail game run **headless** under Wine: the actual gameplay
+  server, which registers itself and backfills empty slots with bots.
+
+> **No game code is shipped.** The gameserver role mounts **your own** copy of the game.
 
 Runs on **Windows**, **Linux** and **Docker**. The client side lives in
 [soviet-jump-game-patch](https://github.com/gfisher1/soviet-jump-game-patch).
@@ -15,22 +18,32 @@ Runs on **Windows**, **Linux** and **Docker**. The client side lives in
 ## Quick start
 
 ```bash
-./run.sh                                                # Linux / macOS -> http://localhost:8080
-.\run.ps1                                               # Windows
-docker compose -f docker/docker-compose.yml up --build  # Docker
+export SJG_GAME_DIR="/path/to/Soviet Jump Game"   # your retail copy
+export SJG_PUBLIC_HOST="sjg.example.com"          # what clients connect to
+docker compose -f docker/docker-compose.yml up --build   # backend :8080/tcp + server :42010/udp
 ```
 
-Point the patched client at it with `Server.ApiBaseUrl = http://<host>:8080/`.
+Backend only (no game files needed):
+
+```bash
+./run.sh        # Linux / macOS -> http://localhost:8080
+.\run.ps1       # Windows
+```
+
+Clients then just **click MATCHMAKING**: the patch's default backend is `sjg.dnd.wtf` and it
+auto-connects, falling back to a local bot match if nothing is reachable.
 
 ## Server browser
 
 The backend keeps a live registry of game servers:
 
 * `POST /server/heartbeat` — a host advertises itself. The patch sends this automatically for
-  matches you host (`RegisterWithServer = true`). The source IP is used if the body's
-  `Address` is empty.
+  any host it sees serving Bolt, **including the headless gameserver container** (the plugin
+  is loaded there too). The source IP is used if the body's `Address` is empty.
 * `GET /servers` — the current list.
 * Servers idle for 20 s are pruned.
+* **Bot backfill** — lobbies target `BotCount − (humans − 1)` bots, so joining a quiet server
+  drops you straight into a full match; bots step aside as real players join.
 
 You can also list servers permanently with `SJG_STATIC_SERVERS` — see
 [Static servers](Static-Servers).
@@ -53,9 +66,10 @@ You can also list servers permanently with `SJG_STATIC_SERVERS` — see
 | --- | --- |
 | Mock backend (`/authenticate`, `/server/*`, `/player/ingame/*`) | ✅ |
 | Server browser (`/servers` + heartbeat + static servers) | ✅ |
-| Docker image + compose | ✅ |
-| Headless game-server launcher | ✅ |
-| Full online matchmaking (PlayFab QoS + join) | 🚧 roadmap |
+| One combined image (backend + headless gameserver) | ✅ |
+| Auto server registration (heartbeat) | ✅ |
+| Full online matchmaking (PlayFab QoS + join) | ✅ |
+| Bot backfill (a lone player never waits) | ✅ |
 
 ## Legal / disclaimer
 
